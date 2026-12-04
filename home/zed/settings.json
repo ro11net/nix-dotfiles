@@ -23,7 +23,12 @@
     "light": "Catppuccin Latte"
   },
   "auto_install_extensions": {
-    "catppuccin": true
+    "catppuccin": true,
+    "emmet": true,
+    "git-firefly": true,
+    "html": true,
+    "nix": true,
+    "toml": true
   },
 
   // Editing

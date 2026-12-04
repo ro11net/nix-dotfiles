@@ -25,8 +25,9 @@
     ".claude/statusline.sh".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/home/claude/statusline.sh";
 
     # Zed. Same writable-link approach: Zed rewrites this file when settings are
-    # changed from its UI.
+    # changed from its UI (settings.json and keymap.json).
     ".config/zed/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/home/zed/settings.json";
+    ".config/zed/keymap.json".source = config.lib.file.mkOutOfStoreSymlink "${config.home.homeDirectory}/.config/nix-darwin/home/zed/keymap.json";
 
 
     # Uncomment to enable:
