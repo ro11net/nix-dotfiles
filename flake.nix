@@ -18,7 +18,7 @@
     # Enable Zsh shell
     programs.zsh.enable = true;
 
-    configuration = { pkgs, ... }: {
+    configuration = { pkgs, username, ... }: {
       # List packages installed in system profile. To search by name, run:
       # $ nix-env -qaP | grep wget
       environment.systemPackages = with pkgs;
@@ -66,12 +66,12 @@
       nixpkgs.hostPlatform = "aarch64-darwin";
       # security.pam.enableSudoTouchIdAuth = true;
 
-      users.users.christianrolland.home = "/Users/christianrolland";
+      users.users.${username}.home = "/Users/${username}";
       home-manager.backupFileExtension = "backup";
       # nix.configureBuildUsers = true;
       # nix.useDaemon = true;
       ids.gids.nixbld = 350;
-      system.primaryUser = "christianrolland";
+      system.primaryUser = username;
 
 
       # Allow unfree packages
@@ -198,19 +198,24 @@
         onActivation.upgrade = true;
       };
     };
-  in
-  {
-    darwinConfigurations."Christians-MacBook-Pro" = nix-darwin.lib.darwinSystem {
+
+    mkDarwin = { username }: nix-darwin.lib.darwinSystem {
       system = "aarch64-darwin";
+      specialArgs = { inherit username; };
       modules = [
-	configuration
+        configuration
         home-manager.darwinModules.home-manager {
           home-manager.useGlobalPkgs = true;
           home-manager.useUserPackages = true;
-          home-manager.users.christianrolland = import ./home/home.nix;
+          home-manager.extraSpecialArgs = { inherit username; };
+          home-manager.users.${username} = import ./home/home.nix;
         }
       ];
     };
+  in
+  {
+    darwinConfigurations."Christians-MacBook-Pro" = mkDarwin { username = "christianrolland"; };
+    darwinConfigurations."Chriss-Mac-Studio" = mkDarwin { username = "chrisrolland"; };
 
     # Expose the package set, including overlays, for convenience.
     darwinPackages = self.darwinConfigurations."Christians-MacBook-Pro".pkgs;

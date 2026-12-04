@@ -1,11 +1,11 @@
 # home.nix
 # home-manager switch
 
-{ config, pkgs, ... }:
+{ config, pkgs, username, ... }:
 
 {
-  home.username = "christianrolland";
-  home.homeDirectory = "/Users/christianrolland";
+  home.username = username;
+  home.homeDirectory = "/Users/${username}";
   home.stateVersion = "23.05"; # Please read the comment before changing.
 
 # Makes sense for user specific applications that shouldn't be available system-wide
@@ -26,12 +26,12 @@
     ".config/starship".source = ./starship;
     # ".config/zellij".source = ~/dotfiles/zellij;
     # ".config/nvim".source = ./nvim;
-    ".config/nvim/init.lua".source = ./nvim/init.lua;
-    ".config/nvim/lua".source = ./nvim/lua;
+    # ".config/nvim/init.lua".source = ./nvim/init.lua;
+    # ".config/nvim/lua".source = ./nvim/lua;
     # ".config/nvim/after".source = ./nvim/after;
     ".config/nix".source = ./nix;
     # ".config/nix-darwin".source = /Users/christianrolland/nix-dotfiles/nix-darwin;
-    ".config/tmux".source = ./tmux;
+    # ".config/tmux".source = ./tmux;  # home/tmux is a dangling /nix/store symlink; restore real config
     ".config/k9s".source = ./k9s;
     # ".config/ghostty".source = ~/dotfiles/ghostty;
     # ".config/aerospace".source = ~/dotfiles/aerospace;
