@@ -1,6 +1,10 @@
 // Zed settings, managed in ~/.config/nix-darwin/home/zed/ (linked into ~/.config/zed/).
 // Docs: https://zed.dev/docs/configuring-zed
 {
+  "base_keymap": "Zed",
+  "session": {
+    "trust_all_worktrees": true
+  },
   "cli_default_open_behavior": "new_window",
   "agent_servers": {
     "claude-acp": {
@@ -32,7 +36,7 @@
   },
 
   // Editing
-  "vim_mode": true,
+  "vim_mode": false,
   "autosave": {
     "after_delay": {
       "milliseconds": 1000

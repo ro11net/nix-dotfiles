@@ -13,7 +13,6 @@ These all have Homebrew casks (verified with `brew info --cask`). Add the ones y
 
 | App | Cask |
 |-----|------|
-| Linear | `linear-linear` |
 | Bambu Studio | `bambu-studio` |
 | Raspberry Pi Imager | `raspberry-pi-imager` |
 | Shapr3D | `shapr3d` |
@@ -25,7 +24,7 @@ These all have Homebrew casks (verified with `brew info --cask`). Add the ones y
 
 No cask exists for: Grafana.app, SoundFlow, UA Connect, Avid Link / Pro Tools, Melodyne, WalkMix Player, Muse, LUNA, Naturl Audio, VoiceAssist. Also not in flake: Google Docs/Sheets/Slides (Chrome web apps), StuffIt/Unarchiver (these are in `masApps`).
 
-Stale references: the Dock list includes Gather, Roam, Linear, Emby, UAD Console. Anything not installed on the Studio leaves a dead Dock icon.
+Stale references: the Dock list includes Gather, Roam, Emby, UAD Console. Anything not installed on the Studio leaves a dead Dock icon.
 
 `yabai` and `skhd` have LaunchAgents in `~/Library/LaunchAgents` but are not installed (leftovers). Delete the plists or ignore.
 
@@ -78,7 +77,7 @@ Full per-plugin list with installer apps is in [PLUGINS.md](PLUGINS.md).
 Re-downloading through the vendor managers is usually safer than copying (receipts, licenses). Project folders belong in iCloud / external drive / Migration Assistant.
 
 ## 5. Non-music manual items
-- **Sign-ins:** App Store (needed before `masApps` run), iCloud, Bitwarden, Google Drive, Slack, Linear, Obsidian, Firefox/Chrome/Brave sync, Spotify, Docker Desktop, Zoom.
+- **Sign-ins:** App Store (needed before `masApps` run), iCloud, Bitwarden, Google Drive, Slack, Obsidian, Firefox/Chrome/Brave sync, Spotify, Docker Desktop, Zoom.
 - **Secrets / SSH:** `~/.ssh` (id_ed25519, plus keys for proxmox, ollama_server, nfc_writer, agent, config) and `age` keys for sops are NOT in the repo. Generate new keys on the Studio (preferred) and register them, or transfer securely. Do not commit.
 - **Appgate SDP** (found in Application Support): VPN client; reinstall if still used.
 - **Parallels Desktop VMs**: copy the VM files or recreate them.
