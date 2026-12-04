@@ -4,7 +4,6 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     nix-darwin.url = "github:nix-darwin/nix-darwin/master";
-    # nix-darwin.url = "github:LnL7/nix-darwin";
     nix-darwin.inputs.nixpkgs.follows = "nixpkgs";
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -14,67 +13,86 @@
 
   outputs = inputs@{ self, nix-darwin, nixpkgs, home-manager }:
   let
+    # Third-party Homebrew taps whose formulae we install. Homebrew 7 refuses to
+    # load formulae from an untrusted tap, so trust is declared here, in review,
+    # and applied before `brew bundle` runs. Add a tap here when you add formulae
+    # from it. (FelixKratz/formulae is tapped but provides no formulae we use.)
+    trustedTaps = [
+      "fluxcd/tap"
+      "hashicorp/tap"
+      "infisical/get-cli"
+      "siderolabs/tap"
+      "stripe/stripe-cli"
+    ];
 
-    # Enable Zsh shell
-    programs.zsh.enable = true;
+    mkSystem = { username, determinate ? true }: nix-darwin.lib.darwinSystem {
+      system = "aarch64-darwin";
+      specialArgs = { inherit username determinate; };
+      modules = [
+        configuration
+        home-manager.darwinModules.home-manager {
+          home-manager.useGlobalPkgs = true;
+          home-manager.useUserPackages = true;
+          home-manager.extraSpecialArgs = { inherit username; };
+          home-manager.users.${username} = import ./home/home.nix;
+        }
+      ];
+    };
 
-    configuration = { pkgs, username, ... }: {
-      # List packages installed in system profile. To search by name, run:
-      # $ nix-env -qaP | grep wget
+    configuration = { pkgs, config, lib, username, determinate, ... }: {
+      # Runs as root before the Homebrew step. Invoked the same way nix-darwin
+      # invokes `brew bundle` (sudo --user --set-home), so trust lands in the same
+      # ~/.homebrew/trust.json that bundle reads; a trust file written from an
+      # interactive shell with XDG_CONFIG_HOME set goes to a different place.
+      system.activationScripts.preActivation.text = ''
+        if [ -x "${config.homebrew.prefix}/bin/brew" ]; then
+          sudo --user=${username} --set-home \
+            ${config.homebrew.prefix}/bin/brew trust --tap ${lib.concatStringsSep " " trustedTaps} \
+            || echo >&2 "warning: could not record Homebrew tap trust"
+        fi
+      '';
+
       environment.systemPackages = with pkgs;
         [
-          # vim
-          direnv
           sshs
-          glow
           nushell
           carapace
-          # neovim
-          # vscode
-          obsidian
-          google-chrome
-          brave
-          direnv
-          # kubectl
           go
           python3
           age
           dive
-          # flux
           nodejs
-          # pulumi
           sops
           talosctl
-          # omnictl
           talhelper
           terraform
           trivy
           sketchybar
-          # krew
-          # tmux
-          # google-cloud-sdk
           awscli2
           go-task
-          # kustomize
-          # docker-client
+          nil # Nix language server, used by Zed's Nix extension
         ];
-      # services.nix-daemon.enable = true;
-      nix.settings.experimental-features = "nix-command flakes";
-      programs.zsh.enable = true;  # default shell on catalina
+
+      # Determinate Nix runs its own daemon (flakes already on), so nix-darwin must not manage Nix there.
+      nix.enable = !determinate;
+      nix.settings = lib.mkIf (!determinate) {
+        experimental-features = "nix-command flakes";
+        trusted-users = [ "root" username ];
+      };
+      environment.etc."nix/nix.custom.conf" = lib.mkIf determinate {
+        text = ''
+          trusted-users = root ${username}
+        '';
+      };
+      programs.zsh.enable = true;
       system.configurationRevision = self.rev or self.dirtyRev or null;
       system.stateVersion = 4;
       nixpkgs.hostPlatform = "aarch64-darwin";
-      # security.pam.enableSudoTouchIdAuth = true;
 
       users.users.${username}.home = "/Users/${username}";
       home-manager.backupFileExtension = "backup";
-      # nix.configureBuildUsers = true;
-      # nix.useDaemon = true;
-      ids.gids.nixbld = 350;
       system.primaryUser = username;
 
-
-      # Allow unfree packages
       nixpkgs.config.allowUnfree = true;
 
       system.defaults = {
@@ -83,60 +101,60 @@
         finder.AppleShowAllExtensions = true;
         finder.FXPreferredViewStyle = "clmv";
         dock.persistent-apps = [
-          "/System/Applications/Launchpad.app"
+          "/System/Applications/Apps.app"
           "/Applications/Spotify.app"
           "/Applications/Slack.app"
+          "/Applications/Linear.app"
           "/Applications/Firefox.app"
-          "${pkgs.brave}/Applications/Brave Browser.app"
+          "/Applications/Brave Browser.app"
           "/Applications/Google Chrome.app"
           "/Applications/Gather.app"
-          "${pkgs.obsidian}/Applications/Obsidian.app"
+          "/Applications/Obsidian.app"
+          "/Applications/Roam.app"
           "/Applications/Visual Studio Code.app"
-          # "/Applications/kitty.app"
+          "/Applications/Zed.app"
+          "/Applications/Logic Pro.app"
           "/System/Applications/Mail.app"
           "/System/Applications/Calendar.app"
+          "/Applications/Universal Audio/UAD Console.app"
+          "/Applications/Emby.app"
         ];
-        # loginwindow.LoginwindowText = "devops-toolbox";
         screencapture.location = "~/Pictures/screenshots";
-        # screensaver.askForPasswordDelay = 10;
+        NSGlobalDomain."com.apple.swipescrolldirection" = false;
       };
 
-      # Homebrew packages
+
       homebrew = {
         enable = true;
-        # brews = [
-        #   "mas"
-        # ];
         casks = [
-        #   "hammerspoon"
           "firefox"
-          # "wireshark"
           "bitwarden"
-          # "docker"
+          "brave-browser"
           "font-fira-code"
           "font-fira-code-nerd-font"
+          "font-sketchybar-app-font"
           "font-victor-mono-nerd-font"
           "font-roboto-mono-nerd-font"
           "gather"
           "google-chrome"
           "google-drive"
-          # "kitty"
+          "obsidian"
           "slack"
           "spotify"
           "sf-symbols"
           "zoom"
           "appgate-sdp-client"
-          # "adobe-acrobat-reader"
           "visual-studio-code"
           "claude-code"
-          # "google-cloud-sdk"
-          # "google-chrome"
-        #   "iina"
-        #   "the-unarchiver"
+          "docker-desktop"
+          "zed"
         ];
         brews = [
+          "mas"
           "atuin"
           "asdf"
+          "cloudflared"
+          "infisical"
           "bat"
           "bitwarden-cli"
           "bash"
@@ -145,21 +163,18 @@
           "eza"
           "fzf"
           "git"
+          "gh"
           "glab"
           "glow"
-          # "imagemagick"
           "jq"
-          "jp2a"
           "k9s"
           "mpv"
           "neofetch"
-          # "nightlight"
           "nnn"
           "pastel"
           "poppler"
           "ripgrep"
-          # "skhd"
-          # "sketchybar"
+          "gitleaks"
           "spotify_player"
           "starship"
           "tmux"
@@ -174,50 +189,50 @@
           "kubernetes-cli"
           "kubelogin"
           "pulumi"
-          "python"
           "wget"
           "kustomize"
           "hashicorp/tap/vault"
+          "siderolabs/tap/omnictl"
+          "sshpass"
+          "stripe/stripe-cli/stripe"
         ];
         taps = [
-          "koekeishiya/formulae"
-          "smudge/smudge"
-          # "homebrew/cask-fonts"
           "FelixKratz/formulae"
           "hashicorp/tap"
           "fluxcd/tap"
+          "infisical/get-cli"
           "siderolabs/tap"
-          # "go-task/tap/go-task"
+          "stripe/stripe-cli"
         ];
 
-        # masApps = {
-        #   "Slack" = 803453959;
-        # };
-        onActivation.cleanup = "zap";
-        onActivation.autoUpdate = true;
-        onActivation.upgrade = true;
-      };
-    };
+        masApps = {
+          "Logic Pro" = 634148309;
+          "Emby" = 992180193;
+          "Magnet" = 441258766;
+          "OnSong 2024" = 1330350343;
+          "Parallels Desktop" = 1085114709;
+          "PDF Reader Pro" = 919472673;
+          "PDFgear" = 6469021132;
+          "StuffIt Expander" = 919269455;
+          "The Unarchiver" = 425424353;
+        };
 
-    mkDarwin = { username }: nix-darwin.lib.darwinSystem {
-      system = "aarch64-darwin";
-      specialArgs = { inherit username; };
-      modules = [
-        configuration
-        home-manager.darwinModules.home-manager {
-          home-manager.useGlobalPkgs = true;
-          home-manager.useUserPackages = true;
-          home-manager.extraSpecialArgs = { inherit username; };
-          home-manager.users.${username} = import ./home/home.nix;
-        }
-      ];
+        # TODO: restore cleanup = "zap" once nix-darwin uses `brew bundle cleanup` instead of
+        # the deprecated `--cleanup` flag. Until then, run manually: brew bundle cleanup --zap
+        onActivation.cleanup = "none";
+        # Paused so a rebuild only applies config changes. Upgrade deliberately with
+        # `brew update && brew upgrade`, then consider turning these back on.
+        onActivation.autoUpdate = false;
+        onActivation.upgrade = false;
+      };
     };
   in
   {
-    darwinConfigurations."Christians-MacBook-Pro" = mkDarwin { username = "christianrolland"; };
-    darwinConfigurations."Chriss-Mac-Studio" = mkDarwin { username = "chrisrolland"; };
-
-    # Expose the package set, including overlays, for convenience.
-    darwinPackages = self.darwinConfigurations."Christians-MacBook-Pro".pkgs;
+    darwinConfigurations = {
+      "Christians-MacBook-Pro" = mkSystem { username = "christianrolland"; determinate = false; };
+      "Chriss-MacBook-Pro" = mkSystem { username = "chrisrolland"; };
+      # Must match `scutil --get LocalHostName` on the Mac Studio.
+      "Chriss-Mac-Studio" = mkSystem { username = "chrisrolland"; };
+    };
   };
 }
