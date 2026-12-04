@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Repo Is
 
-A nix-darwin flake configuration for Chris's MacBook Pro (Apple Silicon, `aarch64-darwin`). It manages both system-level config via nix-darwin and user environment via home-manager, with Homebrew handling GUI apps and some CLI tools.
+A nix-darwin flake configuration for Chris's MacBook Pro and Mac Studio (Apple Silicon, `aarch64-darwin`). It manages both system-level config via nix-darwin and user environment via home-manager, with Homebrew handling GUI apps and some CLI tools.
 
 ## Applying Changes
 
@@ -13,7 +13,7 @@ A nix-darwin flake configuration for Chris's MacBook Pro (Apple Silicon, `aarch6
 nrs
 
 # Full form
-noglob sudo /run/current-system/sw/bin/darwin-rebuild switch --flake /Users/chrisrolland/.config/nix-darwin#Chriss-MacBook-Pro
+noglob sudo /run/current-system/sw/bin/darwin-rebuild switch --flake $HOME/.config/nix-darwin#$(scutil --get LocalHostName)
 ```
 
 The `noglob` prefix is required to prevent zsh from expanding the `#` in the flake path.
@@ -24,7 +24,7 @@ The `noglob` prefix is required to prevent zsh from expanding the `#` in the fla
 
 [flake.nix](flake.nix) is the single entry point. It defines:
 - Flake inputs: `nixpkgs` (unstable), `nix-darwin`, `home-manager`
-- One system config: `darwinConfigurations."Chriss-MacBook-Pro"`
+- Two system configs sharing one module via `mkSystem`: `Chriss-MacBook-Pro` and `Chriss-Mac-Studio` (keys must match `scutil --get LocalHostName`)
 - System packages, macOS defaults, Homebrew config, and home-manager module all live here
 
 ### User Config

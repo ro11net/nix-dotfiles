@@ -57,14 +57,14 @@ git clone <repo-url> ~/.config/nix-darwin
 If you are setting up on a machine with a different username or hostname, update these values in [flake.nix](flake.nix) before proceeding:
 
 - `username` variable (line 16) — must match your macOS username (`whoami`)
-- The hostname key in `darwinConfigurations` (line 175) — must match `scutil --get LocalHostName`
+- The hostname keys in `darwinConfigurations` — one per machine (MacBook Pro, Mac Studio); each must match that machine's `scutil --get LocalHostName`
 
 ### 6. First-time bootstrap
 
 nix-darwin is not installed yet, so you cannot use the `darwin-rebuild` command directly. Use `nix run` to bootstrap:
 
 ```bash
-nix run nix-darwin -- switch --flake ~/.config/nix-darwin#Chriss-MacBook-Pro
+nix run nix-darwin -- switch --flake ~/.config/nix-darwin#$(scutil --get LocalHostName)
 ```
 
 This installs nix-darwin, runs home-manager, installs all Homebrew packages, and applies all macOS system defaults. It will take a while on the first run.
@@ -88,7 +88,7 @@ After the initial bootstrap, rebuild with:
 nrs
 
 # Full form
-noglob sudo /run/current-system/sw/bin/darwin-rebuild switch --flake /Users/chrisrolland/.config/nix-darwin#Chriss-MacBook-Pro
+noglob sudo /run/current-system/sw/bin/darwin-rebuild switch --flake $HOME/.config/nix-darwin#$(scutil --get LocalHostName)
 ```
 
 The `noglob` prefix prevents zsh from expanding the `#` in the flake path.

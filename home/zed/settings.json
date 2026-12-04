@@ -1,6 +1,7 @@
 // Zed settings, managed in ~/.config/nix-darwin/home/zed/ (linked into ~/.config/zed/).
 // Docs: https://zed.dev/docs/configuring-zed
 {
+  "cli_default_open_behavior": "new_window",
   "agent_servers": {
     "claude-acp": {
       "type": "registry"

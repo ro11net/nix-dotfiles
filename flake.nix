@@ -71,6 +71,7 @@
           sketchybar
           awscli2
           go-task
+          nil # Nix language server, used by Zed's Nix extension
         ];
 
       nix.enable = false; # Determinate Systems manages the Nix installation
@@ -224,6 +225,8 @@
   {
     darwinConfigurations = {
       "Chriss-MacBook-Pro" = mkSystem "Chriss-MacBook-Pro";
+      # Must match `scutil --get LocalHostName` on the Mac Studio.
+      "Chriss-Mac-Studio" = mkSystem "Chriss-Mac-Studio";
     };
   };
 }
